@@ -25,7 +25,7 @@ new #[Layout('components.layouts.app')] class extends Component
             <flux:heading size="xl" class="mt-3">{{ $loan->name }}</flux:heading>
             <flux:text class="mt-1">Loan started {{ $loan->start_date->format('M j, Y') }} · first payment {{ $loan->payments->first()?->payment_date?->format('M j, Y') ?? 'not generated' }}</flux:text>
         </div>
-        <flux:button icon="pencil-square" :href="route('loans.index')" wire:navigate>Edit loan</flux:button>
+        <flux:button icon="pencil-square" :href="route('loans.index', ['edit' => $loan->id])" wire:navigate>Edit loan</flux:button>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

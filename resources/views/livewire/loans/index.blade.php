@@ -8,6 +8,7 @@ use Illuminate\Support\Number;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
 use Livewire\WithPagination;
 
 new #[Layout('components.layouts.app')] class extends Component
@@ -24,17 +25,39 @@ new #[Layout('components.layouts.app')] class extends Component
 
     public string $startDate = '';
 
+    #[Url(as: 'edit', except: null)]
     public ?int $editingLoanId = null;
 
     public function mount(): void
     {
         $this->startDate = now()->toDateString();
+
+        // Supports deep-linking here from the show/schedule pages' "Edit
+        // loan" buttons (?edit={loan}). An invalid or another user's loan
+        // id is silently ignored rather than aborting the whole page.
+        if ($this->editingLoanId !== null) {
+            $loan = Auth::user()->loans()->find($this->editingLoanId);
+
+            if ($loan) {
+                $this->populateForm($loan);
+            } else {
+                $this->editingLoanId = null;
+            }
+        }
     }
 
+    /**
+     * saveLoan()/editLoan()/deleteLoan() below intentionally authorize
+     * ownership via Auth::user()->loans()->findOrFail(...) rather than
+     * LoanPolicy: a mutation against another user's loan throws
+     * ModelNotFoundException here (tested in LoanManagementTest), whereas
+     * Gate::authorize() would raise a 403. This is a deliberate, narrower
+     * decision for this component, not an oversight - see LoanPolicy.
+     */
     #[Computed]
     public function loans()
     {
-        return Auth::user()->loans()->withCount('payments')->latest()->paginate(6);
+        return Auth::user()->loansForListing()->paginate(6);
     }
 
     public function saveLoan(AmortizationService $amortizationService): void
@@ -93,6 +116,11 @@ new #[Layout('components.layouts.app')] class extends Component
     {
         $loan = Auth::user()->loans()->findOrFail($loanId);
 
+        $this->populateForm($loan);
+    }
+
+    private function populateForm(Loan $loan): void
+    {
         $this->editingLoanId = $loan->id;
         $this->name = $loan->name;
         $this->principal = (string) $loan->principal;

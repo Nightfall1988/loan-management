@@ -64,4 +64,16 @@ class User extends Authenticatable // implements MustVerifyEmail
     {
         return $this->hasMany(Loan::class);
     }
+
+    /**
+     * The query used to list this user's loans, shared by every loan-listing
+     * surface (the read-only controller pages and the Volt CRUD page) so
+     * ordering and eager-loaded counts can't drift between them.
+     *
+     * @return HasMany<Loan, $this>
+     */
+    public function loansForListing(): HasMany
+    {
+        return $this->loans()->withCount('payments')->latest();
+    }
 }

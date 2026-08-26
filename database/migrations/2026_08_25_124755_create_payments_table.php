@@ -13,7 +13,16 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('loan_id')->constrained()->cascadeOnDelete();
+            $table->unsignedInteger('payment_number');
+            $table->date('payment_date');
+            $table->decimal('principal_amount', 15, 2);
+            $table->decimal('interest_amount', 15, 2);
+            $table->decimal('total_payment', 15, 2);
+            $table->decimal('remaining_balance', 15, 2);
             $table->timestamps();
+
+            $table->unique(['loan_id', 'payment_number']);
         });
     }
 

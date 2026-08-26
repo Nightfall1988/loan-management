@@ -5,7 +5,7 @@
                 <flux:heading size="xl">Dashboard</flux:heading>
                 <flux:text class="mt-1">A quick view of your loan portfolio.</flux:text>
             </div>
-            <flux:button variant="primary" icon="plus" :href="route('loans.manage')" wire:navigate>New loan</flux:button>
+            <flux:button variant="primary" icon="plus" :href="route('loans.index')" wire:navigate>New loan</flux:button>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-3">

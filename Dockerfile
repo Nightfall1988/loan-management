@@ -37,7 +37,6 @@ COPY composer.json composer.lock ./
 RUN composer install \
     --no-interaction \
     --prefer-dist \
-    --no-dev \
     --no-scripts \
     --no-autoloader
 
@@ -105,7 +104,12 @@ EXPOSE 8000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# --no-reload: artisan serve otherwise strips almost every environment
+# variable from the spawned PHP built-in server process whenever a .env
+# file exists, keeping only a small hardcoded allowlist (APP_ENV, PATH, ...).
+# That would silently wipe out APP_KEY/DB_*/etc. supplied via Docker Compose
+# on every request. There is no interactive session here to hot-reload for.
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
 
 
 FROM php-base AS production
@@ -130,4 +134,7 @@ EXPOSE 8000
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+# See the comment on the `app` stage's CMD above: --no-reload prevents
+# artisan serve from stripping Docker-supplied environment variables from
+# the spawned server process.
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
