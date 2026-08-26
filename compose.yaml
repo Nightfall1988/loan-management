@@ -3,8 +3,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: app
+
     ports:
       - "8000:8000"
+
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - build:/var/www/html/public/build
+
     environment:
       APP_NAME: "Loan Management"
       APP_ENV: local
@@ -25,26 +33,39 @@ services:
       CACHE_STORE: file
       SESSION_DRIVER: file
       QUEUE_CONNECTION: sync
+
     depends_on:
       postgres:
         condition: service_healthy
+
     restart: unless-stopped
 
   postgres:
     image: postgres:18
+
+    ports:
+      - "5433:5432"
+
     environment:
       POSTGRES_DB: loan_management
       POSTGRES_USER: loan_user
       POSTGRES_PASSWORD: loan_password
+
     volumes:
       - postgres_data:/var/lib/postgresql
+
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U loan_user -d loan_management"]
+      test:
+        - CMD-SHELL
+        - pg_isready -U loan_user -d loan_management
       interval: 5s
       timeout: 5s
       retries: 20
       start_period: 5s
+
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  vendor:
+  build:
