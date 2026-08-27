@@ -47,6 +47,12 @@ php artisan package:discover --ansi
 echo "Running migrations..."
 php artisan migrate --force
 
+echo "Seeding database..."
+php artisan db:seed --force
+
+echo "Ensuring admin user exists..."
+php artisan user:create admin@test.com 'Password123!' --name="Admin User"
+
 # Caching config freezes every env()-backed value (including DB_*) for the
 # life of the container. Only do this for production: doing it in dev/test
 # would permanently override phpunit.xml's test environment overrides with
